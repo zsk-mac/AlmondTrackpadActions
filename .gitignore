@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+AGENTS.md
+
+# Swift Package Manager 构建产物
+.build/
+.swiftpm/
+
+# 打包产物（scripts/bundle.sh 输出）
+build/
+
+# 本地构建缓存（沙箱环境编译用）
+.tmp/
+.cache/
+.home/
+
+# IntelliJ IDEA / JetBrains
+.idea/
+*.iml
+*.ipr
+*.iws
+out/

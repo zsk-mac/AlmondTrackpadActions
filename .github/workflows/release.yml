@@ -1,0 +1,30 @@
+# 打 tag（如 v0.1.0）后自动构建 .app 并发布到 GitHub Release
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 构建 release
+        run: swift build -c release
+
+      - name: 打包 .app
+        run: ./scripts/bundle.sh
+
+      - name: 压缩 zip
+        run: ditto -c -k --sequesterRsrc --keepParent build/AlmondTrackpadActions.app AlmondTrackpadActions.zip
+
+      - name: 上传到 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: AlmondTrackpadActions.zip
