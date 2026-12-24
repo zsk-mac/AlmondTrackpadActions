@@ -15,6 +15,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # macos-15 默认 Xcode 是 16.4（Swift 6.0），而项目要求 Swift 6.2（Xcode 26）。
+      # 不切换会报 "requires a minimum Swift tools version of 6.2.0" 立即失败。
+      - name: 选择 Xcode 26（Swift 6.2）
+        run: |
+          XCODE26="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)"
+          echo "使用 Xcode: ${XCODE26}"
+          sudo xcode-select -s "${XCODE26}"
+          xcodebuild -version
+          swift --version
+
       - name: 构建 release
         run: swift build -c release
 

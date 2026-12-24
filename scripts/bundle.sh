@@ -13,7 +13,17 @@ BUILD_DIR="build"
 APP_DIR="${BUILD_DIR}/${APP_NAME}.app"
 CONTENTS_DIR="${APP_DIR}/Contents"
 FRAMEWORK_NAME="OpenMultitouchSupportXCF"
-FRAMEWORK_SRC=".build/out/Products/Release/${FRAMEWORK_NAME}.framework"
+# 动态定位框架：优先 release 产物（新布局 .build/out/Products/Release），
+# 找不到再回退到 artifacts 源目录，兼容不同 SwiftPM 构建目录布局。
+FRAMEWORK_SRC="$(find .build -type d -name "${FRAMEWORK_NAME}.framework" | grep -i 'release' | head -1)"
+if [ -z "${FRAMEWORK_SRC}" ]; then
+  FRAMEWORK_SRC="$(find .build -type d -name "${FRAMEWORK_NAME}.framework" | head -1)"
+fi
+if [ -z "${FRAMEWORK_SRC}" ] || [ ! -d "${FRAMEWORK_SRC}" ]; then
+  echo "错误：找不到 ${FRAMEWORK_NAME}.framework" >&2
+  exit 1
+fi
+echo "使用框架: ${FRAMEWORK_SRC}"
 
 echo "==> swift build -c release"
 swift build -c release
